@@ -1,0 +1,130 @@
+; Shake to Find Cursor — Per-User NSIS Installer (v@PROJECT_VERSION@)
+; Zero administrator privileges, zero hidden persistence, zero downloads,
+; zero PowerShell/shell execution.
+
+Unicode true
+!include "MUI2.nsh"
+
+!define APP_NAME "Shake to Find Cursor"
+!define APP_EXE "shake_cursor.exe"
+!define APP_VERSION "@PROJECT_VERSION@"
+!define INSTALL_DIR "$LOCALAPPDATA\Programs\ShakeToFindCursor"
+!define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\ShakeToFindCursor"
+!define RUN_KEY "Software\Microsoft\Windows\CurrentVersion\Run"
+!define MUTEX_NAME "Local\ShakeToFindCursor_SingleInstance"
+
+Name "${APP_NAME} ${APP_VERSION}"
+OutFile "@RELEASE_DIR@\ShakeToFindCursor-${APP_VERSION}-Setup.exe"
+InstallDir "${INSTALL_DIR}"
+InstallDirRegKey HKCU "${UNINSTALL_KEY}" "InstallLocation"
+RequestExecutionLevel user
+
+BrandingText "${APP_NAME} ${APP_VERSION}"
+
+!define MUI_ICON "@APP_ICON_PATH@"
+!define MUI_UNICON "@APP_ICON_PATH@"
+!define MUI_ABORTWARNING
+
+; Installer pages
+!insertmacro MUI_PAGE_WELCOME
+!insertmacro MUI_PAGE_DIRECTORY
+!insertmacro MUI_PAGE_COMPONENTS
+!insertmacro MUI_PAGE_INSTFILES
+!define MUI_FINISHPAGE_RUN "$INSTDIR\${APP_EXE}"
+!define MUI_FINISHPAGE_RUN_TEXT "Launch ${APP_NAME}"
+!insertmacro MUI_PAGE_FINISH
+
+; Uninstaller pages
+!insertmacro MUI_UNPAGE_CONFIRM
+!insertmacro MUI_UNPAGE_INSTFILES
+!insertmacro MUI_UNPAGE_FINISH
+
+!insertmacro MUI_LANGUAGE "English"
+
+; Check whether Shake to Find Cursor is currently running via its session mutex.
+Function CheckRunningInstance
+    System::Call 'kernel32::OpenMutexW(i 0x00100000, i 0, w "${MUTEX_NAME}") p .r0'
+    ${If} $0 != 0
+        System::Call 'kernel32::CloseHandle(p r0)'
+        MessageBox MB_OK|MB_ICONEXCLAMATION "${APP_NAME} is currently running.$\r$\nPlease exit it from the system tray icon before continuing."
+        Abort
+    ${EndIf}
+FunctionEnd
+
+Function un.CheckRunningInstance
+    System::Call 'kernel32::OpenMutexW(i 0x00100000, i 0, w "${MUTEX_NAME}") p .r0'
+    ${If} $0 != 0
+        System::Call 'kernel32::CloseHandle(p r0)'
+        MessageBox MB_OK|MB_ICONEXCLAMATION "${APP_NAME} is currently running.$\r$\nPlease exit it from the system tray icon before uninstalling."
+        Abort
+    ${EndIf}
+FunctionEnd
+
+Function .onInit
+    Call CheckRunningInstance
+FunctionEnd
+
+Function un.onInit
+    Call un.CheckRunningInstance
+FunctionEnd
+
+Section "${APP_NAME} (required)" SecMain
+    SectionIn RO
+    SetOutPath "$INSTDIR"
+
+    File "@STAGE_DIR@\${APP_EXE}"
+    File "@STAGE_DIR@\README.txt"
+
+    WriteUninstaller "$INSTDIR\Uninstall.exe"
+
+    ; Start Menu shortcut
+    CreateDirectory "$SMPROGRAMS\${APP_NAME}"
+    CreateShortcut "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\${APP_EXE}" 0
+    CreateShortcut "$SMPROGRAMS\${APP_NAME}\Uninstall ${APP_NAME}.lnk" "$INSTDIR\Uninstall.exe"
+
+    ; Uninstall metadata (per-user HKCU)
+    WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "${APP_NAME}"
+    WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "${APP_VERSION}"
+    WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\${APP_EXE}"
+    WriteRegStr HKCU "${UNINSTALL_KEY}" "InstallLocation" "$INSTDIR"
+    WriteRegStr HKCU "${UNINSTALL_KEY}" "UninstallString" "$\"$INSTDIR\Uninstall.exe$\""
+    WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoModify" 1
+    WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoRepair" 1
+SectionEnd
+
+Section /o "Desktop Shortcut" SecDesktop
+    CreateShortcut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\${APP_EXE}" 0
+SectionEnd
+
+; Note: Launch at startup is NOT enabled automatically; user enables it in Settings/Tray.
+
+LangString DESC_SecMain ${LANG_ENGLISH} "Install ${APP_NAME} for the current user."
+LangString DESC_SecDesktop ${LANG_ENGLISH} "Create a Desktop shortcut."
+
+!insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
+    !insertmacro MUI_DESCRIPTION_TEXT ${SecMain} $(DESC_SecMain)
+    !insertmacro MUI_DESCRIPTION_TEXT ${SecDesktop} $(DESC_SecDesktop)
+!insertmacro MUI_FUNCTION_DESCRIPTION_END
+
+Section "Uninstall"
+    ; Remove executable and installed documentation
+    Delete "$INSTDIR\${APP_EXE}"
+    Delete "$INSTDIR\README.txt"
+    Delete "$INSTDIR\Uninstall.exe"
+    RMDir "$INSTDIR"
+
+    ; Remove shortcuts
+    Delete "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk"
+    Delete "$SMPROGRAMS\${APP_NAME}\Uninstall ${APP_NAME}.lnk"
+    RMDir "$SMPROGRAMS\${APP_NAME}"
+    Delete "$DESKTOP\${APP_NAME}.lnk"
+
+    ; Remove startup registration if the user previously enabled it
+    DeleteRegValue HKCU "${RUN_KEY}" "ShakeToFindCursor"
+
+    ; Remove uninstall metadata
+    DeleteRegKey HKCU "${UNINSTALL_KEY}"
+
+    ; User configuration in %LOCALAPPDATA%\ShakeToFindCursor\ is intentionally
+    ; preserved as user data.
+SectionEnd

@@ -1,0 +1,10 @@
+#pragma once
+
+namespace shakecursor::core {
+
+inline constexpr const char* kAppName = "Shake to Find Cursor";
+inline constexpr const char* kAppVersion = "@PROJECT_VERSION@";
+inline constexpr const wchar_t* kAppNameW = L"Shake to Find Cursor";
+inline constexpr const wchar_t* kAppVersionW = L"@PROJECT_VERSION@";
+
+}  // namespace shakecursor::core

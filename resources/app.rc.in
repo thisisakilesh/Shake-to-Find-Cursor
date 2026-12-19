@@ -1,0 +1,36 @@
+#include <winver.h>
+
+// Application Icon (ID 101)
+101 ICON "@APP_ICON_PATH@"
+
+// Embedded Application Manifest (PerMonitorV2, asInvoker)
+1 24 "@APP_MANIFEST_PATH@"
+
+// Version Metadata
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@,0
+ PRODUCTVERSION @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@,0
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0x0L
+ FILEOS 0x40004L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "FileDescription", "Shake the mouse to quickly locate the cursor.\0"
+            VALUE "FileVersion", "@PROJECT_VERSION@.0\0"
+            VALUE "InternalName", "shake_cursor\0"
+            VALUE "LegalCopyright", "Copyright (c) 2026 Shake to Find Cursor\0"
+            VALUE "OriginalFilename", "shake_cursor.exe\0"
+            VALUE "ProductName", "Shake to Find Cursor\0"
+            VALUE "ProductVersion", "@PROJECT_VERSION@\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

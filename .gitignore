@@ -1,0 +1,49 @@
+# Build directories & CMake/Ninja generated output
+build/
+out/
+cmake-build-*/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+build.ninja
+.ninja_deps
+.ninja_log
+
+# IDE & editor files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.sln.docstates
+*.opensdf
+*.sdf
+*.VC.db
+
+# Compiled binaries, intermediates & symbols
+*.exe
+*.dll
+*.lib
+*.a
+*.pdb
+*.obj
+*.o
+*.ilk
+*.exp
+*.res
+
+# Logs, dumps & profiling output
+*.log
+*.dmp
+*.mdmp
+*.etl
+*.tmp
+
+# OS metadata
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Do not commit built release installers/binaries (publish via GitHub Releases)
+release/*.exe
