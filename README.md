@@ -54,3 +54,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/release-process.md](docs/releas
 - [Release Process](docs/release-process.md)
 - [Windows Boundaries & UIPI](docs/windows-boundaries.md)
 - [Release Checklist](docs/release-checklist.md)
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
